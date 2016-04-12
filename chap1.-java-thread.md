@@ -40,3 +40,64 @@ if (예금 잔고는 필요 금액 이상) {
 
 이러한 상황을 데이터 레이스 혹은 레이스 컨디션이라고 부른다. 이런 경우를 방지하기 위해서는 교통 정리가 필요한데 이를 일컬어 배타제어 혹은 상호배타(`mutual exclusion`)라 한다. Java에서는 쓰레드의 배타제어를 위해 `synchronized`라고 하는 키워드를 사용한다.
 
+####synchronized 메소드를 적용한 코드
+```
+public class Bank {
+
+    private int money;
+    private String name;
+
+    public Bank(int money, String name) {
+        this.money = money;
+        this.name = name;
+    }
+
+    // 예금
+    public synchronized void deposit(int m) {
+        money += m;
+    }
+
+    // 출금
+    public synchronized boolean withdraw(int m) {
+        if (money >= m) {
+            money -= m;
+            return true;
+        } else {
+            return false;
+        }
+    }
+
+    public String getName() {
+        return name;
+    }
+}
+```
+
+별건 아니지만, 유의해야할 점은 여러개의 Bank 인스턴스를 만든 경우 각 인스턴스들은 각각의 락을 가진다.
+
+##### 락과 모니터
+쓰레드의 배타제어를 하는 구조를 모니터(monitor)라 하며 락을 취하고 있는 것을 `모니터를 소유한다` 혹은 `락을 홀드한다`고 표현한다.
+현재의 쓰레드가 어떠한 객체의 락을 설정하고 있는지 여부는 `Thread.holdsLock` 메소드로 조사할 수 있다. 현재의 쓰레드가 객체 obj의 락을 설정하고 있다는 내용은 assert를 사용하여 다음과 같이 표현할 수 있다.
+`assert Thread.holdsLock(obj)`
+
+#### synchronized block
+
+메소드 전체가 아니라 메소드 일부를 하나의 쓰레드로 동작하게 하고 싶은 경우에는 synchronized block을 사용한다.
+```
+synchronized(this) {
+
+}
+```
+
+#### wait, notify, notifyAll
+
+`java.lang.Object` 클래스의 메소드
+- wait: (Lock을 가지고 있는) 인스턴스의 wait set에 현재 쓰레드를 넣는다.
+- notify: (Lock을 가지고 있는) 인스턴스의 wait set에서 1개의 쓰레드를 깨운다.
+- notifyAll: (Lock을 가지고 있는) 인스턴스의 wait set에서 모든 쓰레드를 깨운다.
+
+#### thread state transition
+thread의 상태는 각각 다음과 같다. `Thread.State`의 `enum` 클래스로 정의되어 있다.
+
+`NEW`, `RUNNABLE`, `TERMINATED`, `WAITING`, `TIMED_WAITING`, `BLOCKED`
+
