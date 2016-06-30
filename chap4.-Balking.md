@@ -32,3 +32,13 @@ while (initialized) {
 
 일단 한 번 true가 된 이후에는 두 번 다시 false가 되지 않기 때문이다.
 가드 조건을 만족하는 것이 처음 한 번뿐인 구체적인 사례로서 인스턴스의 초기화나 종료 처리처럼 '2번 이상은 실행할 수 없는 처리'에 자주 등장한다. Something 클래스의 initialized 필드처럼 '단 한 번만 상태가 변하는 변수'를 일반적으로 래치(latch: 빗장)라고 한다.
+
+** 참고
+
+- synchronized로 락을 취하려고 블록하고 있는 상태
+- wait를 실행하고 wait 셋 안에 있는 상태
+
+(1) synchronized로 락을 취하려고 블록하고 있는 상태
+  이 쓰레드를 `엔트리 셋`에 있다고 표현한다. synchronized 안에 들어간 후에 wait, sleep, join 등의 인터럽트 상태를 직접 호출하거나 또는 isInterrupted 메소드나 interrupt 메소드를 사용하여 인터럽트 상태를 체크, 직접 throw해야 한다.
+
+(2) wait 셋 안에 있는 경우 interrupt를 실행하면 InterruptedException이 통보된다.
